@@ -1,0 +1,35 @@
+Fake Store Services:
+
+Product
+Category
+
+
+Internal DB Implementation:
+
+product:
+    C: Done
+    R
+    U
+    D
+    RA
+
+Category:
+    C: Done
+    R: Done
+    U:
+    D:
+    RA:Done
+
+Next updates:
+1. Do not allow product with same name. product title should be unique - Done
+2. While creating product, it should check if category exists. else throw valid error -
+3. Price allowed should be 2 decimal digits - Done
+4. title should be string, price should be decimal etc. add validation check for all fields -
+
+
+
+Redis:
+Redis implementation in Product
+The first call when redis cache was miss, it took 154ms
+Second call when it was cache hit, it took 54ms
+Thirst call when again cache was hit, it took only 6ms
