@@ -7,7 +7,7 @@ import com.akshay.product.dtos.order.OrderUpdateRequestDTO;
 import com.akshay.product.exceptions.OrderException;
 import com.akshay.product.mapper.OrderMapper;
 import com.akshay.product.model.customerOrder.CustomerOrder;
-import com.akshay.product.repositories.OrderRepository;
+import com.akshay.product.repositories.orders.OrderRepository;
 import com.akshay.product.services.cache.CacheService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;

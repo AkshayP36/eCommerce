@@ -1,4 +1,4 @@
-package com.akshay.product.repositories;
+package com.akshay.product.repositories.category;
 
 import com.akshay.product.model.category.Category;
 import org.springframework.data.jpa.repository.JpaRepository;

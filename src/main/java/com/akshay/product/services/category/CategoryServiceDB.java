@@ -3,8 +3,8 @@ package com.akshay.product.services.category;
 import com.akshay.product.constants.CacheTypes;
 import com.akshay.product.exceptions.CategoryExcaptions;
 import com.akshay.product.model.category.Category;
-import com.akshay.product.repositories.CategoryRepository;
-import com.akshay.product.repositories.ProductRepository;
+import com.akshay.product.repositories.category.CategoryRepository;
+import com.akshay.product.repositories.products.ProductRepository;
 import com.akshay.product.services.cache.CacheService;
 import org.springframework.stereotype.Service;
 

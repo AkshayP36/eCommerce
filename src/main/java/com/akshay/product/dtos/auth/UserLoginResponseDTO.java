@@ -15,8 +15,5 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserLoginResponseDTO {
-    private Long id;
-    private String name;
-    private String emailId;
-    private List<Roles> roles = new ArrayList<>();
+    private String token;
 }

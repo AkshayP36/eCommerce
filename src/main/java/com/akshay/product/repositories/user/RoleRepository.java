@@ -1,4 +1,4 @@
-package com.akshay.product.repositories;
+package com.akshay.product.repositories.user;
 
 import com.akshay.product.model.user.Roles;
 import org.springframework.data.jpa.repository.JpaRepository;

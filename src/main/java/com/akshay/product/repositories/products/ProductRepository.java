@@ -1,4 +1,4 @@
-package com.akshay.product.repositories;
+package com.akshay.product.repositories.products;
 
 import com.akshay.product.model.product.Product;
 import com.akshay.product.repositories.projections.ProductProjection;

@@ -3,6 +3,7 @@ package com.akshay.product.controllerAdvice;
 import com.akshay.product.dtos.errors.ErrorDTO;
 import com.akshay.product.dtos.errors.ErrorResponse;
 import com.akshay.product.exceptions.ProductExceptions;
+import com.akshay.product.exceptions.UserExceptions;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -40,5 +41,13 @@ public class ControllerAdvice {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body("Product was updated by another user. Please retry.");
+    }
+
+
+    @ExceptionHandler(UserExceptions.class)
+    public ResponseEntity<String> handleUserExceptions(Exception e){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(e.getMessage());
     }
 }

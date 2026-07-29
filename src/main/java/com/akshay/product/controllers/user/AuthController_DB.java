@@ -5,7 +5,9 @@ import com.akshay.product.dtos.auth.UserLoginRequestDTO;
 import com.akshay.product.dtos.auth.UserLoginResponseDTO;
 import com.akshay.product.dtos.auth.UserSignupRequestDTO;
 import com.akshay.product.dtos.auth.UserSignupResponseDTO;
-import com.akshay.product.services.user.UserService;
+import com.akshay.product.exceptions.UserExceptions;
+import com.akshay.product.model.user.User;
+import com.akshay.product.services.auth.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,27 +19,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/ecommerce/auth")
 public class AuthController_DB {
 
-    private UserService userService;
+    private AuthService authService;
 
-    public AuthController_DB(UserService userService) {
-        this.userService = userService;
+    public AuthController_DB(AuthService authService) {
+        this.authService = authService;
     }
 
 
     @PostMapping("/signup")
-    public ResponseEntity<ApiResponse<UserSignupResponseDTO>> signup(@RequestBody UserSignupRequestDTO userSignupRequestDTO){
-        UserSignupResponseDTO userSignupResponseDTO = userService.signup(userSignupRequestDTO.getName(),
+    public ResponseEntity<ApiResponse<UserSignupResponseDTO>> signup(@RequestBody UserSignupRequestDTO userSignupRequestDTO)
+        throws UserExceptions {
+        User user = authService.signup(userSignupRequestDTO.getName(),
                 userSignupRequestDTO.getEmailId(), userSignupRequestDTO.getPassword());
-        return ResponseEntity.status(HttpStatus.OK)
+        UserSignupResponseDTO userSignupResponseDTO = new UserSignupResponseDTO();
+
+        userSignupResponseDTO.setToken(user);
+
+         return ResponseEntity.status(HttpStatus.OK)
                 .body(new ApiResponse<>(userSignupResponseDTO, "Signup Success", 200));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<UserLoginResponseDTO>> login(@RequestBody UserLoginRequestDTO userLoginRequestDTO){
-        UserLoginResponseDTO userLoginResponseDTO = userService.login(userLoginRequestDTO.getEmailId(), userLoginRequestDTO.getPassword());
+    public ResponseEntity<ApiResponse<UserLoginResponseDTO>> login(@RequestBody UserLoginRequestDTO userLoginRequestDTO)
+        throws UserExceptions{
+         User user = authService.login(userLoginRequestDTO.getEmailId(), userLoginRequestDTO.getPassword());
 
+        UserLoginResponseDTO userLoginResponseDTO = new UserLoginResponseDTO();
 
         return ResponseEntity.status(HttpStatus.OK)
-                .body(new ApiResponse<>(userLoginResponseDTO, "PRODUCT FOUND", 200));
+                .body(new ApiResponse<>(userLoginResponseDTO, "User Login Success", 200));
     }
+
+
 }

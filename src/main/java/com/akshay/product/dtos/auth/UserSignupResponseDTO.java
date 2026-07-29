@@ -15,7 +15,5 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserSignupResponseDTO {
-    private Long id;
-    private String name;
-    private String emailId;
+    private String token;
 }
