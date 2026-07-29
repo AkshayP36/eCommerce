@@ -30,10 +30,10 @@ public class AuthController_DB {
     public ResponseEntity<ApiResponse<UserSignupResponseDTO>> signup(@RequestBody UserSignupRequestDTO userSignupRequestDTO)
         throws UserExceptions {
         User user = authService.signup(userSignupRequestDTO.getName(),
-                userSignupRequestDTO.getEmailId(), userSignupRequestDTO.getPassword());
+                userSignupRequestDTO.getEmail(), userSignupRequestDTO.getPassword());
         UserSignupResponseDTO userSignupResponseDTO = new UserSignupResponseDTO();
 
-        userSignupResponseDTO.setToken(user);
+        userSignupResponseDTO.setToken("user");
 
          return ResponseEntity.status(HttpStatus.OK)
                 .body(new ApiResponse<>(userSignupResponseDTO, "Signup Success", 200));
@@ -42,10 +42,10 @@ public class AuthController_DB {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<UserLoginResponseDTO>> login(@RequestBody UserLoginRequestDTO userLoginRequestDTO)
         throws UserExceptions{
-         User user = authService.login(userLoginRequestDTO.getEmailId(), userLoginRequestDTO.getPassword());
+         User user = authService.login(userLoginRequestDTO.getEmail(), userLoginRequestDTO.getPassword());
 
         UserLoginResponseDTO userLoginResponseDTO = new UserLoginResponseDTO();
-
+        userLoginResponseDTO.setToken("user_abcd");
         return ResponseEntity.status(HttpStatus.OK)
                 .body(new ApiResponse<>(userLoginResponseDTO, "User Login Success", 200));
     }

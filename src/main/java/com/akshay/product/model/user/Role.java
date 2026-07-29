@@ -12,7 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-public class Roles extends BaseModel {
+public class Role extends BaseModel {
 
     private String value;
 }
