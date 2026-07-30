@@ -1,17 +1,19 @@
 package com.akshay.product.services.auth;
 
+import ch.qos.logback.core.joran.sanity.Pair;
 import com.akshay.product.exceptions.UserExceptions;
 import com.akshay.product.model.user.Role;
 import com.akshay.product.model.user.User;
 import com.akshay.product.repositories.user.RoleRepository;
 import com.akshay.product.repositories.auth.AuthRepository;
 import com.akshay.product.services.cache.CacheService;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.MacAlgorithm;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import javax.crypto.SecretKey;
+import java.util.*;
 
 @Service
 public class AuthServiceDB implements AuthService {
@@ -57,7 +59,7 @@ public class AuthServiceDB implements AuthService {
     }
 
     @Override
-    public User login(String email, String password) throws UserExceptions{
+    public Pair<User,String> login(String email, String password) throws UserExceptions{
         Optional<User> userCheck = authRepository.findByEmail(email);
         if(userCheck.isEmpty()){
             throw new UserExceptions("Email or password incorrect!!");
@@ -69,6 +71,26 @@ public class AuthServiceDB implements AuthService {
             throw new UserExceptions("Password not matched!");
         }
 
-        return user;
+        //token generation from jwt. JWT Token = HEADER.PAYLOAD.SIGNATURE
+        //Step1: Generating payload
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("user_id", user.getId());
+        List<String> permissions = new ArrayList<>();
+        for(Role role: user.getRoles()){
+            permissions.add(role.getValue());
+        }
+        claims.put("access", permissions);
+        Long currentTime = System.currentTimeMillis();
+        claims.put("iat", currentTime); //iat is starting time
+        claims.put("exp", currentTime+100000);
+        //Step2: Generating Signature
+        MacAlgorithm macAlgorithm = Jwts.SIG.HS256;
+        SecretKey secretKey = macAlgorithm.key().build();
+        //Step3: combine header + payload + signature
+        String token = Jwts.builder().claims(claims).compact();
+
+
+
+        return new Pair<user,token>;
     }
 }
