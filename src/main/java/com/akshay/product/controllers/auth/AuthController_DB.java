@@ -1,19 +1,18 @@
-package com.akshay.product.controllers.user;
+package com.akshay.product.controllers.auth;
 
 import com.akshay.product.dtos.ApiResponse;
-import com.akshay.product.dtos.auth.UserLoginRequestDTO;
-import com.akshay.product.dtos.auth.UserLoginResponseDTO;
-import com.akshay.product.dtos.auth.UserSignupRequestDTO;
-import com.akshay.product.dtos.auth.UserSignupResponseDTO;
+import com.akshay.product.dtos.auth.*;
 import com.akshay.product.exceptions.UserExceptions;
 import com.akshay.product.model.user.User;
 import com.akshay.product.services.auth.AuthService;
+import org.antlr.v4.runtime.misc.Pair;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/v1/ecommerce/auth")
@@ -33,7 +32,7 @@ public class AuthController_DB {
                 userSignupRequestDTO.getEmail(), userSignupRequestDTO.getPassword());
         UserSignupResponseDTO userSignupResponseDTO = new UserSignupResponseDTO();
 
-        userSignupResponseDTO.setToken("user");
+
 
          return ResponseEntity.status(HttpStatus.OK)
                 .body(new ApiResponse<>(userSignupResponseDTO, "Signup Success", 200));
@@ -42,12 +41,34 @@ public class AuthController_DB {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<UserLoginResponseDTO>> login(@RequestBody UserLoginRequestDTO userLoginRequestDTO)
         throws UserExceptions{
-         User user = authService.login(userLoginRequestDTO.getEmail(), userLoginRequestDTO.getPassword());
+         Pair<User,String> response = authService.login(userLoginRequestDTO.getEmail(), userLoginRequestDTO.getPassword());
+        User user = response.a;
+        String token = response.b;
+
 
         UserLoginResponseDTO userLoginResponseDTO = new UserLoginResponseDTO();
-        userLoginResponseDTO.setToken("user_abcd");
+        userLoginResponseDTO.setEmailId(user.getEmail());
+        userLoginResponseDTO.setName(user.getName());
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.SET_COOKIE,
+                ResponseCookie.from("token", token)
+                        .httpOnly(true)
+                        .secure(true)
+                        .path("/")
+                        .sameSite("Strict")
+                        .build()
+                        .toString()
+        );
+
         return ResponseEntity.status(HttpStatus.OK)
+                .headers(headers)
                 .body(new ApiResponse<>(userLoginResponseDTO, "User Login Success", 200));
+    }
+
+
+    @PostMapping("/validateToken")
+    public Boolean validateToken(@RequestBody ValidateTokenRequestDto req){
+        return authService.validationToken(req.getToken());
     }
 
 

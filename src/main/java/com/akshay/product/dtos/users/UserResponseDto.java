@@ -11,5 +11,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserResponseDto {
 
-    private String token;
+    private String name;
+    private String emailId;
 }

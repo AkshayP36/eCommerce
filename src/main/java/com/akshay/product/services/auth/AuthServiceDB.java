@@ -1,6 +1,9 @@
 package com.akshay.product.services.auth;
 
-import ch.qos.logback.core.joran.sanity.Pair;
+import com.akshay.product.model.auth.UserSession;
+import com.akshay.product.model.baseModel.State;
+import com.akshay.product.repositories.auth.UserSessionRepository;
+import org.antlr.v4.runtime.misc.Pair;
 import com.akshay.product.exceptions.UserExceptions;
 import com.akshay.product.model.user.Role;
 import com.akshay.product.model.user.User;
@@ -22,12 +25,18 @@ public class AuthServiceDB implements AuthService {
     private CacheService cacheService;
     private RoleRepository roleRepository;
     private BCryptPasswordEncoder bCryptPasswordEncoder;
+    private UserSessionRepository userSessionRepository;
 
-    public AuthServiceDB(AuthRepository authRepository, RoleRepository roleRepository, CacheService cacheService, BCryptPasswordEncoder bCryptPasswordEncoder) {
+    public AuthServiceDB(AuthRepository authRepository,
+                         RoleRepository roleRepository,
+                         CacheService cacheService,
+                         BCryptPasswordEncoder bCryptPasswordEncoder,
+                         UserSessionRepository userSessionRepository) {
         this.authRepository = authRepository;
         this.cacheService = cacheService;
         this.roleRepository = roleRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
+        this.userSessionRepository = userSessionRepository;
     }
 
     @Override
@@ -55,7 +64,8 @@ public class AuthServiceDB implements AuthService {
         roles.add(role);
         newuser.setRoles(roles);
 
-        return authRepository.save(newuser);
+        User newlyCreatedUser = authRepository.save(newuser);
+        return newlyCreatedUser;
     }
 
     @Override
@@ -67,7 +77,7 @@ public class AuthServiceDB implements AuthService {
         //check password
         User user = userCheck.get();
 //        if(!user.getPassword().equals(password)){
-        if(bCryptPasswordEncoder.matches(password, user.getPassword())){
+        if(!bCryptPasswordEncoder.matches(password, user.getPassword())){
             throw new UserExceptions("Password not matched!");
         }
 
@@ -87,10 +97,26 @@ public class AuthServiceDB implements AuthService {
         MacAlgorithm macAlgorithm = Jwts.SIG.HS256;
         SecretKey secretKey = macAlgorithm.key().build();
         //Step3: combine header + payload + signature
-        String token = Jwts.builder().claims(claims).compact();
+        String token = Jwts.builder().claims(claims).signWith(secretKey).compact();
 
 
+        UserSession userSession = new UserSession();
+        userSession.setToken(token);
+        userSession.setUser(user);
+        userSession.setState(State.ACTIVE);
+        userSessionRepository.save(userSession);
 
-        return new Pair<user,token>;
+        return new Pair<>(user,token);
+    }
+
+
+    public Boolean validationToken(String inputToken){
+        Optional<UserSession> userSession = userSessionRepository.findByToken(inputToken);
+        if(userSession.isEmpty()){
+            return false;
+        }
+        User user = userSession.get().getUser();
+
+        return true;
     }
 }
