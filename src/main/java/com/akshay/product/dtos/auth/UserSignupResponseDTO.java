@@ -11,5 +11,5 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserSignupResponseDTO {
     private String name;
-    private String emailId;
+    private String email;
 }

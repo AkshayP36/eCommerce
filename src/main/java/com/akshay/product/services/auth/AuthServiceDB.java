@@ -3,6 +3,8 @@ package com.akshay.product.services.auth;
 import com.akshay.product.model.auth.UserSession;
 import com.akshay.product.model.baseModel.State;
 import com.akshay.product.repositories.auth.UserSessionRepository;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtParser;
 import org.antlr.v4.runtime.misc.Pair;
 import com.akshay.product.exceptions.UserExceptions;
 import com.akshay.product.model.user.Role;
@@ -26,17 +28,21 @@ public class AuthServiceDB implements AuthService {
     private RoleRepository roleRepository;
     private BCryptPasswordEncoder bCryptPasswordEncoder;
     private UserSessionRepository userSessionRepository;
+    private SecretKey secretKey;
+
 
     public AuthServiceDB(AuthRepository authRepository,
                          RoleRepository roleRepository,
                          CacheService cacheService,
                          BCryptPasswordEncoder bCryptPasswordEncoder,
-                         UserSessionRepository userSessionRepository) {
+                         UserSessionRepository userSessionRepository,
+                         SecretKey secretKey) {
         this.authRepository = authRepository;
         this.cacheService = cacheService;
         this.roleRepository = roleRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.userSessionRepository = userSessionRepository;
+        this.secretKey = secretKey;
     }
 
     @Override
@@ -64,6 +70,8 @@ public class AuthServiceDB implements AuthService {
         roles.add(role);
         newuser.setRoles(roles);
 
+        newuser.setState(State.ACTIVE);
+
         User newlyCreatedUser = authRepository.save(newuser);
         return newlyCreatedUser;
     }
@@ -71,7 +79,7 @@ public class AuthServiceDB implements AuthService {
     @Override
     public Pair<User,String> login(String email, String password) throws UserExceptions{
         Optional<User> userCheck = authRepository.findByEmail(email);
-        if(userCheck.isEmpty()){
+        if(userCheck.isEmpty() || userCheck.get().getState().equals(State.DELETED)){
             throw new UserExceptions("Email or password incorrect!!");
         }
         //check password
@@ -94,8 +102,8 @@ public class AuthServiceDB implements AuthService {
         claims.put("iat", currentTime); //iat is starting time
         claims.put("exp", currentTime+100000);
         //Step2: Generating Signature
-        MacAlgorithm macAlgorithm = Jwts.SIG.HS256;
-        SecretKey secretKey = macAlgorithm.key().build();
+//        MacAlgorithm macAlgorithm = Jwts.SIG.HS256;
+//        SecretKey secretKey = macAlgorithm.key().build();
         //Step3: combine header + payload + signature
         String token = Jwts.builder().claims(claims).signWith(secretKey).compact();
 
@@ -115,7 +123,20 @@ public class AuthServiceDB implements AuthService {
         if(userSession.isEmpty()){
             return false;
         }
-        User user = userSession.get().getUser();
+        UserSession session = userSession.get();
+        JwtParser jwtParser = Jwts.parser().verifyWith(secretKey).build();
+        Claims claims = jwtParser.parseSignedClaims(inputToken).getPayload();
+        Long expiryTime =(Long) claims.get("exp");
+        Long currentTime = System.currentTimeMillis();
+        System.out.println("Exp Time = " + expiryTime);
+        System.out.println("Current Time = "+ currentTime);
+        if(currentTime>expiryTime){
+            //Session is expired now
+//            session.setState(State.DELETED);
+//            userSessionRepository.save(session); //Need to use this code to modify code for Spring Batch
+            userSessionRepository.deleteById(userSession.get().getId());
+            return false;
+        }
 
         return true;
     }

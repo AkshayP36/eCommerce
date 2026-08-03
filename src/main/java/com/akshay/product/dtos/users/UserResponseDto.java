@@ -12,5 +12,5 @@ import lombok.Setter;
 public class UserResponseDto {
 
     private String name;
-    private String emailId;
+    private String email;
 }

@@ -31,8 +31,8 @@ public class AuthController_DB {
         User user = authService.signup(userSignupRequestDTO.getName(),
                 userSignupRequestDTO.getEmail(), userSignupRequestDTO.getPassword());
         UserSignupResponseDTO userSignupResponseDTO = new UserSignupResponseDTO();
-
-
+        userSignupResponseDTO.setName(user.getName());
+        userSignupResponseDTO.setEmail(user.getEmail());
 
          return ResponseEntity.status(HttpStatus.OK)
                 .body(new ApiResponse<>(userSignupResponseDTO, "Signup Success", 200));
@@ -47,7 +47,7 @@ public class AuthController_DB {
 
 
         UserLoginResponseDTO userLoginResponseDTO = new UserLoginResponseDTO();
-        userLoginResponseDTO.setEmailId(user.getEmail());
+        userLoginResponseDTO.setEmail(user.getEmail());
         userLoginResponseDTO.setName(user.getName());
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.SET_COOKIE,
@@ -67,8 +67,11 @@ public class AuthController_DB {
 
 
     @PostMapping("/validateToken")
-    public Boolean validateToken(@RequestBody ValidateTokenRequestDto req){
-        return authService.validationToken(req.getToken());
+    public ResponseEntity<ApiResponse<Boolean>> validateToken(@RequestBody ValidateTokenRequestDto req){
+        Boolean response = authService.validationToken(req.getToken());
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new ApiResponse<>(response, "Valid User", 200));
     }
 
 
