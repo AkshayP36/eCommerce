@@ -73,6 +73,8 @@ public class AuthServiceDB implements AuthService {
         newuser.setState(State.ACTIVE);
 
         User newlyCreatedUser = authRepository.save(newuser);
+
+        //Put message into Kafka
         return newlyCreatedUser;
     }
 
