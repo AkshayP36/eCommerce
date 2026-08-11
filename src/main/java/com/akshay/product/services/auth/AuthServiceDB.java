@@ -1,8 +1,12 @@
 package com.akshay.product.services.auth;
 
+import com.akshay.product.clients.KafkaProducerClient;
+import com.akshay.product.dtos.emails.EmailRequestDto;
 import com.akshay.product.model.auth.UserSession;
 import com.akshay.product.model.baseModel.State;
 import com.akshay.product.repositories.auth.UserSessionRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
 import org.antlr.v4.runtime.misc.Pair;
@@ -29,6 +33,8 @@ public class AuthServiceDB implements AuthService {
     private BCryptPasswordEncoder bCryptPasswordEncoder;
     private UserSessionRepository userSessionRepository;
     private SecretKey secretKey;
+    private KafkaProducerClient kafkaProducerClient;
+    private ObjectMapper objectMapper;
 
 
     public AuthServiceDB(AuthRepository authRepository,
@@ -36,13 +42,17 @@ public class AuthServiceDB implements AuthService {
                          CacheService cacheService,
                          BCryptPasswordEncoder bCryptPasswordEncoder,
                          UserSessionRepository userSessionRepository,
-                         SecretKey secretKey) {
+                         SecretKey secretKey,
+                         KafkaProducerClient kafkaProducerCLient,
+                         ObjectMapper objectMapper) {
         this.authRepository = authRepository;
         this.cacheService = cacheService;
         this.roleRepository = roleRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.userSessionRepository = userSessionRepository;
         this.secretKey = secretKey;
+        this.kafkaProducerClient = kafkaProducerCLient;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -75,6 +85,18 @@ public class AuthServiceDB implements AuthService {
         User newlyCreatedUser = authRepository.save(newuser);
 
         //Put message into Kafka
+        EmailRequestDto emailRequestDto = new EmailRequestDto();
+        emailRequestDto.setTo(email);
+        emailRequestDto.setSubject("Welcome to E-Commerce Application");
+        emailRequestDto.setBody("Enjoy a online shopping experiance!");
+        try{
+            String message = objectMapper.writeValueAsString(emailRequestDto);
+            kafkaProducerClient.sendMessage("signup", message);
+        }catch(JsonProcessingException exception){
+            throw new RuntimeException("Something went wrong!");
+        }
+
+
         return newlyCreatedUser;
     }
 
